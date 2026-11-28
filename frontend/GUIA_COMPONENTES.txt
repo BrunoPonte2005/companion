@@ -487,6 +487,21 @@ FLUXO DE CRIAÇÃO DE CONTA
   em alta" vem de GET /api/subjects/trending: as matérias com mais dúvidas
   publicadas nos últimos 7 dias; clicar em uma filtra a busca por ela.
 
+  Notificações (src/pages/notifications/NotificationsPage.jsx, rota
+  /notificacoes, para todo mundo): respostas nas suas dúvidas, comentários
+  nas suas respostas, curtidas e novos seguidores (GET /api/notifications,
+  pelo usePaginatedPosts). Clicar abre a dúvida (?duvida=ID) ou o perfil de
+  quem seguiu e marca como lida; "Marcar todas como lidas" usa
+  PATCH /api/notifications/read-all. O contador de não lidas no menu vem de
+  src/hooks/useUnreadNotifications.js (a cada 30 s e ao voltar para a aba);
+  a tela chama onNotificationsChanged (Outlet context) para atualizá-lo. As
+  chamadas ficam em src/services/notificationService.js. O backend gera as
+  notificações a partir de eventos do RabbitMQ (ver README).
+
+  Denúncias ficam na aba Denúncias do Admin (src/pages/admin/
+  AdminReportsTab.jsx). O número de pendentes (usePendingReports) aparece no
+  item Admin do menu e na própria aba (pendingReportCount, Outlet context).
+
   Apagar dúvidas e respostas não aparece no app, por decisão do projeto. O
   backend já tem DELETE /api/posts/{id} e DELETE /api/comments/{id} (o autor
   apaga o que é seu; moderação e administração apagam qualquer um; o item

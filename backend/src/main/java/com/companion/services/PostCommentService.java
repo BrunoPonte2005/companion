@@ -9,6 +9,7 @@ import com.companion.entities.User;
 import com.companion.enums.UserRole;
 import com.companion.exceptions.ForbiddenOperationException;
 import com.companion.exceptions.ResourceNotFoundException;
+import com.companion.messaging.NotificationPublisher;
 import com.companion.repositories.PostCommentRepository;
 import com.companion.repositories.ReplyCommentRepository;
 import com.companion.repositories.ReplyCountProjection;
@@ -29,13 +30,16 @@ public class PostCommentService {
     private final PostService postService;
     private final UserService userService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationPublisher notificationPublisher;
 
     public PostCommentService(PostCommentRepository repository, ReplyCommentRepository replyCommentRepository,
                               PostService postService, UserService userService,
-                              AuthenticatedUserService authenticatedUserService) {
+                              AuthenticatedUserService authenticatedUserService,
+                              NotificationPublisher notificationPublisher) {
         this.repository = repository; this.replyCommentRepository = replyCommentRepository;
         this.postService = postService;
         this.userService = userService; this.authenticatedUserService = authenticatedUserService;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -43,6 +47,7 @@ public class PostCommentService {
         User author = authenticatedUserService.getCurrentUserWithCompleteProfile();
         Post post = postService.findActive(postId);
         PostComment comment = repository.save(new PostComment(post, author, request.content().trim()));
+        notificationPublisher.postAnswered(comment, author);
         return toResponse(comment, author.getId(), 0);
     }
 

@@ -7,6 +7,7 @@ import com.companion.entities.Post;
 import com.companion.entities.PostLike;
 import com.companion.entities.User;
 import com.companion.exceptions.ConflictException;
+import com.companion.messaging.NotificationPublisher;
 import com.companion.repositories.PostLikeRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,11 +20,14 @@ public class PostLikeService {
     private final PostLikeRepository repository;
     private final PostService postService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationPublisher notificationPublisher;
 
     public PostLikeService(PostLikeRepository repository, PostService postService,
-                           AuthenticatedUserService authenticatedUserService) {
+                           AuthenticatedUserService authenticatedUserService,
+                           NotificationPublisher notificationPublisher) {
         this.repository = repository; this.postService = postService;
         this.authenticatedUserService = authenticatedUserService;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -34,6 +38,7 @@ public class PostLikeService {
             throw new ConflictException("O post já foi curtido por este usuário");
         }
         repository.saveAndFlush(new PostLike(user, post));
+        notificationPublisher.postLiked(post, user);
         return status(postId, user.getId());
     }
 

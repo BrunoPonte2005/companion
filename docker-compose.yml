@@ -19,11 +19,35 @@ services:
       timeout: 5s
       retries: 20
 
+  # Mensageria: eventos de resposta, curtida e seguidor viram notificações.
+  # Painel de administração em http://localhost:15672 (usuário e senha do .env).
+  rabbitmq:
+    image: rabbitmq:4-management
+    # Roda como o usuário do RabbitMQ: as imagens recentes falham ao subir como
+    # root ("Error when reading /var/lib/rabbitmq/.erlang.cookie: eacces").
+    user: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-companion}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-companion}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   backend:
     build: ./backend
     restart: unless-stopped
     depends_on:
       db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     environment:
       MYSQL_HOST: db
@@ -36,6 +60,8 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       FIREBASE_SERVICE_ACCOUNT_BASE64: ${FIREBASE_SERVICE_ACCOUNT_BASE64:-}
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-}
+      MESSAGING_ENABLED: "true"
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-companion}:${RABBITMQ_PASSWORD:-companion}@rabbitmq:5672
       # Defina SPRING_PROFILES_ACTIVE=seed no .env para carregar os dados de exemplo.
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
     ports:
@@ -57,3 +83,4 @@ services:
 
 volumes:
   db_data:
+  rabbitmq_data:
