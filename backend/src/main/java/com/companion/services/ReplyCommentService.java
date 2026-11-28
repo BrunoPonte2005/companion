@@ -9,6 +9,7 @@ import com.companion.enums.UserRole;
 import com.companion.exceptions.ConflictException;
 import com.companion.exceptions.ForbiddenOperationException;
 import com.companion.exceptions.ResourceNotFoundException;
+import com.companion.messaging.NotificationPublisher;
 import com.companion.repositories.ReplyCommentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,15 +27,18 @@ public class ReplyCommentService {
     private final PostService postService;
     private final UserService userService;
     private final AuthenticatedUserService authenticatedUserService;
+    private final NotificationPublisher notificationPublisher;
 
     public ReplyCommentService(ReplyCommentRepository repository, PostCommentService replyService,
                                PostService postService, UserService userService,
-                               AuthenticatedUserService authenticatedUserService) {
+                               AuthenticatedUserService authenticatedUserService,
+                               NotificationPublisher notificationPublisher) {
         this.repository = repository;
         this.replyService = replyService;
         this.postService = postService;
         this.userService = userService;
         this.authenticatedUserService = authenticatedUserService;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -45,6 +49,7 @@ public class ReplyCommentService {
             throw new ConflictException("Esta resposta já tem o máximo de " + MAX_COMMENTS_PER_REPLY + " comentários");
         }
         ReplyComment comment = repository.save(new ReplyComment(reply, author, request.content().trim()));
+        notificationPublisher.replyCommented(reply, author);
         return toResponse(comment, author.getId());
     }
 

@@ -7,7 +7,7 @@ function MainNavigation({ items }) {
   return (
     <nav aria-label="Navegação principal" data-tour="nav">
       <ul className="flex flex-wrap gap-1 lg:flex-col">
-        {items.map(({ to, label, icon, end, badge }) => (
+        {items.map(({ to, label, icon, end, badge, badgeLabel = 'pendentes' }) => (
           <li key={label} className="min-w-fit flex-1 lg:flex-none">
             {to ? (
               <NavLink
@@ -26,8 +26,8 @@ function MainNavigation({ items }) {
                 {label}
                 {badge > 0 && (
                   <span className="ml-auto rounded-md bg-companion-orange px-2 py-0.5 text-xs font-bold text-white">
-                    {badge}
-                    <span className="sr-only"> pendentes</span>
+                    {badge > 99 ? '99+' : badge}
+                    <span className="sr-only"> {badgeLabel}</span>
                   </span>
                 )}
               </NavLink>
