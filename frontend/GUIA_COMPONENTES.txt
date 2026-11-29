@@ -487,6 +487,12 @@ FLUXO DE CRIAÇÃO DE CONTA
   em alta" vem de GET /api/subjects/trending: as matérias com mais dúvidas
   publicadas nos últimos 7 dias; clicar em uma filtra a busca por ela.
 
+  Auditoria (src/pages/admin/AdminAuditTab.jsx, aba do Admin): lista as
+  ações sensíveis que o backend registra por POA (GET /api/admin/audit-logs,
+  pelo usePaginatedPosts), com quem fez, a ação, o item, o resultado e o
+  tempo. Os nomes das ações ficam em actionLabels no próprio arquivo; uma
+  ação nova marcada com @Audited no backend precisa ganhar o seu texto lá.
+
   Apagar dúvidas e respostas não aparece no app, por decisão do projeto. O
   backend já tem DELETE /api/posts/{id} e DELETE /api/comments/{id} (o autor
   apaga o que é seu; moderação e administração apagam qualquer um; o item

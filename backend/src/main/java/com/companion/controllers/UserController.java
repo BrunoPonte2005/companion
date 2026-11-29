@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.common.PageResponse;
 import com.companion.dtos.user.UserAccountResponseDTO;
 import com.companion.dtos.user.UserProfileUpdateRequestDTO;
@@ -68,6 +69,7 @@ public class UserController {
         return userService.completeOnboarding();
     }
 
+    @Audited(action = "EXCLUIR_PROPRIA_CONTA", target = "USUARIO")
     @DeleteMapping("/me")
     public ResponseEntity<Void> deleteMyAccount() {
         userAvatarService.deleteOwnAccount();

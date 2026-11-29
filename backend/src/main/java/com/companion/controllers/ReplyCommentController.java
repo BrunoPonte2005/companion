@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.post.ReplyCommentCreateRequestDTO;
 import com.companion.dtos.post.ReplyCommentResponseDTO;
 import com.companion.services.ReplyCommentService;
@@ -34,6 +35,7 @@ public class ReplyCommentController {
         return service.list(replyId);
     }
 
+    @Audited(action = "EXCLUIR_COMENTARIO", target = "COMENTARIO")
     @DeleteMapping("/reply-comments/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);

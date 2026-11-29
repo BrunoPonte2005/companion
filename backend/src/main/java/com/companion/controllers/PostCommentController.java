@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.common.PageResponse;
 import com.companion.dtos.post.PostCommentCreateRequestDTO;
 import com.companion.dtos.post.PostCommentResponseDTO;
@@ -35,6 +36,7 @@ public class PostCommentController {
                                                          @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
         return service.listForUser(userId, page, size);
     }
+    @Audited(action = "EXCLUIR_RESPOSTA", target = "RESPOSTA")
     @DeleteMapping("/comments/{id}") public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id); return ResponseEntity.noContent().build();
     }
