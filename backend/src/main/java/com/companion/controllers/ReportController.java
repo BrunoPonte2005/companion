@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.common.PageResponse;
 import com.companion.dtos.report.*;
 import com.companion.enums.ReportStatus;
@@ -32,6 +33,7 @@ public class ReportController {
     }
     @GetMapping("/{id}") @PreAuthorize("hasRole('ADMIN')")
     public ReportResponseDTO get(@PathVariable Long id) { return service.get(id); }
+    @Audited(action = "ANALISAR_DENUNCIA", target = "DENUNCIA")
     @PatchMapping("/{id}") @PreAuthorize("hasRole('ADMIN')")
     public ReportResponseDTO review(@PathVariable Long id, @Valid @RequestBody ReportReviewRequestDTO request) {
         return service.review(id, request);

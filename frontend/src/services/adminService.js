@@ -46,3 +46,11 @@ export async function changeUserStatus(userId, status) {
 export async function deleteUser(userId) {
   await api.delete(`/admin/users/${userId}`)
 }
+
+// Auditoria: ações sensíveis registradas pelo backend (POA), da mais recente
+// para a mais antiga. Cada item: { id, actor: { id, name, username } | null,
+// action, targetType, targetId, details, success, error, durationMs, createdAt }.
+export async function getAuditLogs(page = 0, size = 20) {
+  const response = await api.get('/admin/audit-logs', { params: { page, size } })
+  return response.data
+}

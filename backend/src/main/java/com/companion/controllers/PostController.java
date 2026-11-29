@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.common.PageResponse;
 import com.companion.dtos.post.PostCreateRequestDTO;
 import com.companion.dtos.post.PostResponseDTO;
@@ -34,6 +35,7 @@ public class PostController {
                                                @RequestParam(defaultValue = "10") @Min(1) @Max(10) int size) {
         return service.search(query, subjectId, authorId, page, size);
     }
+    @Audited(action = "EXCLUIR_DUVIDA", target = "DUVIDA")
     @DeleteMapping("/{id}") public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id); return ResponseEntity.noContent().build();
     }

@@ -13,6 +13,13 @@ Rede social acadêmica para estudantes de Ciência da Computação da Universida
 
 O frontend autentica a pessoa no Firebase e envia o token para a API. O backend valida esse token, exige um e-mail `@edu.unifor.br` verificado e devolve o JWT do Companion, usado nas demais chamadas. Perfis, papéis e publicações ficam no MySQL; as senhas ficam somente no Firebase.
 
+### Programação orientada a aspectos (POA)
+
+Dois interesses transversais ficam em aspectos (Spring AOP com AspectJ), em `backend/src/main/java/com/companion/aspects`, sem código espalhado pelos services e controllers:
+
+- **`ServiceTimingAspect`**: mede o tempo de todo método público dos services. Chamadas acima de 1000 ms (`SLOW_THRESHOLD_MS`) geram um aviso `Operação lenta` no log, para acompanhar a meta de respostas abaixo de 2 s. Com `LOGGING_LEVEL_COM_COMPANION_ASPECTS=DEBUG`, o log mostra o tempo de todas as chamadas.
+- **`AuditAspect`**: registra na tabela `audit_logs` cada ação marcada com `@Audited` (alterar papel ou status de alunos, excluir contas e conteúdos, analisar denúncias, responder tickets, editar o FAQ e exportar dados), com quem fez, o item, os dados enviados, o resultado e o tempo. Ações que falham também são registradas. Os registros aparecem na aba **Auditoria** do painel admin.
+
 ## Estrutura
 
 | Caminho | Conteúdo |

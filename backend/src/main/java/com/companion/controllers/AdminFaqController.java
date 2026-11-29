@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.common.PageResponse;
 import com.companion.dtos.faq.*;
 import com.companion.services.FaqService;
@@ -22,14 +23,17 @@ public class AdminFaqController {
                                                          @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return service.all(page, size);
     }
+    @Audited(action = "CRIAR_FAQ", target = "FAQ")
     @PostMapping public ResponseEntity<FaqResponseDTO> create(@Valid @RequestBody FaqRequestDTO request) {
         FaqResponseDTO response = service.create(request);
         return ResponseEntity.created(URI.create("/api/faqs/" + response.id())).body(response);
     }
+    @Audited(action = "EDITAR_FAQ", target = "FAQ")
     @PutMapping("/{id}") public FaqResponseDTO update(@PathVariable Long id,
                                                        @Valid @RequestBody FaqRequestDTO request) {
         return service.update(id, request);
     }
+    @Audited(action = "EXCLUIR_FAQ", target = "FAQ")
     @DeleteMapping("/{id}") public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id); return ResponseEntity.noContent().build();
     }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
+import AdminAuditTab from './AdminAuditTab.jsx'
 import AdminOverview from './AdminOverview.jsx'
 import AdminPostsTab from './AdminPostsTab.jsx'
 import AdminTicketsTab from './AdminTicketsTab.jsx'
@@ -11,10 +12,11 @@ const tabs = [
   { id: 'users', label: 'Alunos', icon: 'bi-people' },
   { id: 'posts', label: 'Dúvidas', icon: 'bi-question-circle' },
   { id: 'tickets', label: 'Tickets', icon: 'bi-life-preserver' },
+  { id: 'audit', label: 'Auditoria', icon: 'bi-journal-check' },
 ]
 
-// Painel de administração: números em gráficos, gerenciar alunos, dúvidas e tickets e
-// exportar relatórios. Quem não é administrador volta ao feed (o backend
+// Painel de administração: números em gráficos, gerenciar alunos, dúvidas e tickets,
+// ver a auditoria e exportar relatórios. Quem não é administrador volta ao feed (o backend
 // também confere a permissão).
 function AdminPage() {
   const { user } = useAuth()
@@ -37,7 +39,7 @@ function AdminPanel() {
       <div
         role="tablist"
         aria-label="Seções da administração"
-        className="mb-5 flex overflow-hidden rounded-2xl border border-companion-border/70 bg-companion-surface shadow-sm"
+        className="mb-5 flex overflow-x-auto rounded-2xl border border-companion-border/70 bg-companion-surface shadow-sm"
       >
         {tabs.map((item) => {
           const isActive = item.id === tab
@@ -50,7 +52,7 @@ function AdminPanel() {
               aria-selected={isActive}
               aria-controls="admin-tabpanel"
               onClick={() => setTab(item.id)}
-              className={`flex flex-1 items-center justify-center gap-2 border-b-2 px-3 py-3.5 text-sm font-bold transition ${
+              className={`flex min-w-fit flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-3 py-3.5 text-sm font-bold transition ${
                 isActive
                   ? 'border-companion-orange text-companion-brand'
                   : 'border-transparent text-companion-muted hover:text-companion-text'
@@ -68,6 +70,7 @@ function AdminPanel() {
         {tab === 'users' && <AdminUsersTab />}
         {tab === 'posts' && <AdminPostsTab />}
         {tab === 'tickets' && <AdminTicketsTab />}
+        {tab === 'audit' && <AdminAuditTab />}
       </div>
     </section>
   )

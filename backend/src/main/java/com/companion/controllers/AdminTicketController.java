@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.common.PageResponse;
 import com.companion.dtos.ticket.TicketReplyRequestDTO;
 import com.companion.dtos.ticket.TicketResponseDTO;
@@ -30,11 +31,13 @@ public class AdminTicketController {
         return service.listForAdministration(status, page, size);
     }
 
+    @Audited(action = "RESPONDER_TICKET", target = "TICKET")
     @PostMapping("/{id}/reply")
     public TicketResponseDTO reply(@PathVariable Long id, @Valid @RequestBody TicketReplyRequestDTO request) {
         return service.reply(id, request);
     }
 
+    @Audited(action = "FECHAR_TICKET", target = "TICKET")
     @PostMapping("/{id}/close")
     public TicketResponseDTO close(@PathVariable Long id) {
         return service.close(id);

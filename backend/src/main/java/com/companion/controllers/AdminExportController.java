@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.enums.ReportStatus;
 import com.companion.services.ExportService;
 import org.springframework.http.ContentDisposition;
@@ -26,11 +27,13 @@ public class AdminExportController {
         this.exportService = exportService;
     }
 
+    @Audited(action = "EXPORTAR_USUARIOS_CSV")
     @GetMapping("/users.csv")
     public ResponseEntity<byte[]> users() {
         return csv("usuarios", exportService.exportUsersCsv());
     }
 
+    @Audited(action = "EXPORTAR_DENUNCIAS_CSV")
     @GetMapping("/reports.csv")
     public ResponseEntity<byte[]> reports(@RequestParam(required = false) ReportStatus status) {
         return csv("denuncias", exportService.exportReportsCsv(status));

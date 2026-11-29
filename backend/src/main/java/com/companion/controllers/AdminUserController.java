@@ -1,5 +1,6 @@
 package com.companion.controllers;
 
+import com.companion.aspects.Audited;
 import com.companion.dtos.common.PageResponse;
 import com.companion.dtos.user.UserAdminResponseDTO;
 import com.companion.dtos.user.UserRoleUpdateRequestDTO;
@@ -35,18 +36,21 @@ public class AdminUserController {
         return userService.listForAdministration(query, page, size);
     }
 
+    @Audited(action = "ALTERAR_PAPEL_USUARIO", target = "USUARIO")
     @PatchMapping("/{id}/role")
     public UserAdminResponseDTO changeRole(@PathVariable Long id,
                                             @Valid @RequestBody UserRoleUpdateRequestDTO request) {
         return userService.changeRole(id, request);
     }
 
+    @Audited(action = "ALTERAR_STATUS_USUARIO", target = "USUARIO")
     @PatchMapping("/{id}/status")
     public UserAdminResponseDTO changeStatus(@PathVariable Long id,
                                               @Valid @RequestBody UserStatusUpdateRequestDTO request) {
         return userService.changeStatus(id, request);
     }
 
+    @Audited(action = "EXCLUIR_USUARIO", target = "USUARIO")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         userService.deleteByAdministration(id);
