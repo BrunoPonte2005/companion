@@ -11,6 +11,8 @@ const actionLabels = {
   EXCLUIR_PROPRIA_CONTA: 'Excluiu a própria conta',
   EXPORTAR_USUARIOS_CSV: 'Exportou os usuários (CSV)',
   EXPORTAR_DENUNCIAS_CSV: 'Exportou as denúncias (CSV)',
+  EXPORTAR_USUARIOS_PDF: 'Exportou os usuários (PDF)',
+  EXPORTAR_DENUNCIAS_PDF: 'Exportou as denúncias (PDF)',
   CRIAR_FAQ: 'Criou uma pergunta do FAQ',
   EDITAR_FAQ: 'Editou uma pergunta do FAQ',
   EXCLUIR_FAQ: 'Excluiu uma pergunta do FAQ',

@@ -3,7 +3,12 @@ import DonutChart from '../../components/admin/DonutChart.jsx'
 import { useToast } from '../../hooks/useToast.js'
 import { getAdminStats } from '../../services/adminService.js'
 import { getApiErrorMessage } from '../../services/apiError.js'
-import { exportReportsCsv, exportUsersCsv } from '../../services/exportService.js'
+import {
+  exportReportsCsv,
+  exportReportsPdf,
+  exportUsersCsv,
+  exportUsersPdf,
+} from '../../services/exportService.js'
 
 const numberFormat = new Intl.NumberFormat('pt-BR')
 
@@ -214,7 +219,7 @@ function ExportSection() {
     <section className="rounded-2xl border border-companion-border/70 bg-companion-surface p-5 shadow-sm sm:p-6">
       <h2 className="text-lg font-bold text-companion-text">Exportar relatórios</h2>
       <p className="text-xs text-companion-muted">
-        Arquivos CSV (separados por ponto e vírgula), prontos para abrir no Excel.
+        CSV (separado por ponto e vírgula, para abrir no Excel) ou PDF (para ler e imprimir).
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -223,15 +228,26 @@ function ExportSection() {
           <p className="mt-1 text-sm text-companion-muted">
             Nome, e-mail, curso, perfil, situação e data de cadastro.
           </p>
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={() => run('users', exportUsersCsv)}
-            className={`mt-3 ${buttonClass}`}
-          >
-            <i className="bi bi-download" aria-hidden="true" />
-            {busy === 'users' ? 'Exportando...' : 'Exportar usuários (CSV)'}
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => run('users-csv', exportUsersCsv)}
+              className={buttonClass}
+            >
+              <i className="bi bi-filetype-csv" aria-hidden="true" />
+              {busy === 'users-csv' ? 'Exportando...' : 'Exportar usuários (CSV)'}
+            </button>
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => run('users-pdf', exportUsersPdf)}
+              className={buttonClass}
+            >
+              <i className="bi bi-filetype-pdf" aria-hidden="true" />
+              {busy === 'users-pdf' ? 'Exportando...' : 'Exportar usuários (PDF)'}
+            </button>
+          </div>
         </div>
 
         <div className="rounded-xl border border-companion-border/70 bg-companion-panel/60 p-4">
@@ -254,15 +270,26 @@ function ExportSection() {
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={() => run('reports', () => exportReportsCsv(reportStatus || undefined))}
-            className={`mt-3 ${buttonClass}`}
-          >
-            <i className="bi bi-download" aria-hidden="true" />
-            {busy === 'reports' ? 'Exportando...' : 'Exportar denúncias (CSV)'}
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => run('reports-csv', () => exportReportsCsv(reportStatus || undefined))}
+              className={buttonClass}
+            >
+              <i className="bi bi-filetype-csv" aria-hidden="true" />
+              {busy === 'reports-csv' ? 'Exportando...' : 'Exportar denúncias (CSV)'}
+            </button>
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => run('reports-pdf', () => exportReportsPdf(reportStatus || undefined))}
+              className={buttonClass}
+            >
+              <i className="bi bi-filetype-pdf" aria-hidden="true" />
+              {busy === 'reports-pdf' ? 'Exportando...' : 'Exportar denúncias (PDF)'}
+            </button>
+          </div>
         </div>
       </div>
     </section>

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 
-/** Exportação em CSV para a administração (acesso só de ADMIN, via SecurityConfig). */
+/** Exportação em CSV e PDF para a administração (acesso só de ADMIN, via SecurityConfig). */
 @RestController
 @RequestMapping("/api/admin/export")
 public class AdminExportController {
@@ -30,19 +30,31 @@ public class AdminExportController {
     @Audited(action = "EXPORTAR_USUARIOS_CSV")
     @GetMapping("/users.csv")
     public ResponseEntity<byte[]> users() {
-        return csv("usuarios", exportService.exportUsersCsv());
+        return file("usuarios", "csv", CSV, exportService.exportUsersCsv());
+    }
+
+    @Audited(action = "EXPORTAR_USUARIOS_PDF")
+    @GetMapping("/users.pdf")
+    public ResponseEntity<byte[]> usersPdf() {
+        return file("usuarios", "pdf", MediaType.APPLICATION_PDF, exportService.exportUsersPdf());
     }
 
     @Audited(action = "EXPORTAR_DENUNCIAS_CSV")
     @GetMapping("/reports.csv")
     public ResponseEntity<byte[]> reports(@RequestParam(required = false) ReportStatus status) {
-        return csv("denuncias", exportService.exportReportsCsv(status));
+        return file("denuncias", "csv", CSV, exportService.exportReportsCsv(status));
     }
 
-    private ResponseEntity<byte[]> csv(String name, byte[] content) {
-        String filename = name + "-" + LocalDate.now() + ".csv";
+    @Audited(action = "EXPORTAR_DENUNCIAS_PDF")
+    @GetMapping("/reports.pdf")
+    public ResponseEntity<byte[]> reportsPdf(@RequestParam(required = false) ReportStatus status) {
+        return file("denuncias", "pdf", MediaType.APPLICATION_PDF, exportService.exportReportsPdf(status));
+    }
+
+    private ResponseEntity<byte[]> file(String name, String extension, MediaType type, byte[] content) {
+        String filename = name + "-" + LocalDate.now() + "." + extension;
         return ResponseEntity.ok()
-                .contentType(CSV)
+                .contentType(type)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment().filename(filename).build().toString())
                 .body(content);
