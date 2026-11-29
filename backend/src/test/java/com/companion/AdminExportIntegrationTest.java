@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -46,6 +47,27 @@ class AdminExportIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("denuncias-")))
                 .andExpect(content().string(containsString("id;situacao;motivo;tipo_alvo")));
+    }
+
+    @Test
+    void adminDownloadsUsersAndReportsPdf() throws Exception {
+        userRepository.saveAndFlush(new User("exporta-pdf@edu.unifor.br"));
+
+        mockMvc.perform(get("/api/admin/export/users.pdf")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(header().string("Content-Disposition", containsString("usuarios-")))
+                .andExpect(header().string("Content-Disposition", containsString(".pdf")))
+                .andExpect(content().string(startsWith("%PDF-")));
+        mockMvc.perform(get("/api/admin/export/reports.pdf").param("status", "PENDING")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", containsString("denuncias-")))
+                .andExpect(content().string(startsWith("%PDF-")));
+        mockMvc.perform(get("/api/admin/export/users.pdf")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_USER"))))
+                .andExpect(status().isForbidden());
     }
 
     @Test
