@@ -8,7 +8,6 @@ import com.companion.entities.User;
 import com.companion.enums.UserStatus;
 import com.companion.exceptions.BadRequestException;
 import com.companion.exceptions.ConflictException;
-import com.companion.messaging.NotificationPublisher;
 import com.companion.repositories.FollowRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,14 +19,11 @@ public class FollowService {
     private final FollowRepository repository;
     private final UserService userService;
     private final AuthenticatedUserService authenticatedUserService;
-    private final NotificationPublisher notificationPublisher;
 
     public FollowService(FollowRepository repository, UserService userService,
-                         AuthenticatedUserService authenticatedUserService,
-                         NotificationPublisher notificationPublisher) {
+                         AuthenticatedUserService authenticatedUserService) {
         this.repository = repository; this.userService = userService;
         this.authenticatedUserService = authenticatedUserService;
-        this.notificationPublisher = notificationPublisher;
     }
 
     @Transactional
@@ -42,7 +38,6 @@ public class FollowService {
             throw new ConflictException("Este usuário já é seguido");
         }
         repository.saveAndFlush(new Follow(follower, followed));
-        notificationPublisher.userFollowed(followed, follower);
         return status(targetId, follower.getId());
     }
 

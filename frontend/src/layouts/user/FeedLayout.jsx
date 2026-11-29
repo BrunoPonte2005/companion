@@ -9,7 +9,6 @@ import PostComposerModal from '../../components/post/PostComposerModal.jsx'
 import PostDetailModal from '../../components/post/PostDetailModal.jsx'
 import { PostActionsContext } from '../../contexts/postActionsContext.js'
 import { usePendingReports } from '../../hooks/usePendingReports.js'
-import { useUnreadNotifications } from '../../hooks/useUnreadNotifications.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useToast } from '../../hooks/useToast.js'
 import { getAllSubjects, getCourseSubjects } from '../../services/academicService.js'
@@ -208,31 +207,18 @@ function FeedLayout() {
     [showToast],
   )
 
-  // Denúncias aguardando análise (só administração): aviso no item Admin.
+  // Denúncias aguardando análise (só administração e moderação): aviso na navegação.
   const { count: pendingReportCount, refresh: refreshPendingReports } =
     usePendingReports(canModerate)
-  // Notificações não lidas de quem está logado: aviso no item Notificações.
-  const { count: unreadNotificationCount, refresh: refreshNotifications } =
-    useUnreadNotifications(userId != null)
   // Admin fica em primeiro e em destaque, só para administração.
   const navItems = [
     ...(user?.role === 'ADMIN'
-      ? [{
-          to: '/admin',
-          label: 'Admin',
-          icon: 'bi-speedometer2',
-          badge: pendingReportCount,
-          badgeLabel: 'denúncias pendentes',
-        }]
+      ? [{ to: '/admin', label: 'Admin', icon: 'bi-speedometer2' }]
       : []),
     ...navigationItems.slice(0, 3),
-    {
-      to: '/notificacoes',
-      label: 'Notificações',
-      icon: 'bi-bell',
-      badge: unreadNotificationCount,
-      badgeLabel: 'não lidas',
-    },
+    ...(canModerate
+      ? [{ to: '/notificacoes', label: 'Notificações', icon: 'bi-bell', badge: pendingReportCount }]
+      : []),
     ...navigationItems.slice(3),
   ]
 
@@ -292,8 +278,6 @@ function FeedLayout() {
                 feedRefreshKey,
                 onFollowingChange: handleFollowingChange,
                 onReportsChanged: refreshPendingReports,
-                pendingReportCount,
-                onNotificationsChanged: refreshNotifications,
               }}
             />
           </main>
