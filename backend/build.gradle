@@ -29,7 +29,8 @@ dependencies {
 	implementation 'com.github.librepdf:openpdf:3.0.6'
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-	implementation 'org.flywaydb:flyway-core'
+	// Spring Boot 4: a configuração automática do Flyway fica no starter próprio.
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
 	// Login (e-mail e senha, verificação e recuperação de senha) pelo Firebase Authentication.
 	implementation 'com.google.firebase:firebase-admin:9.12.0'
 	runtimeOnly 'org.flywaydb:flyway-mysql'

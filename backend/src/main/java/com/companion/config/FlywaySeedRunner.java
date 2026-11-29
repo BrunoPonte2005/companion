@@ -17,10 +17,11 @@ import javax.sql.DataSource;
  *
  *   .\gradlew.bat bootRun --args="--spring.profiles.active=dev,seed"
  *
- * Roda depois que o Hibernate criou as tabelas e que o catálogo acadêmico foi
+ * Roda depois que o Flyway criou as tabelas (db/migration) e que o catálogo acadêmico foi
  * carregado (por isso o @Order alto), porque os scripts usam o curso e as
- * matérias. O Flyway guarda o que já aplicou em flyway_schema_history, então
- * subir de novo com o perfil não duplica nada.
+ * matérias. Os dados de exemplo têm o próprio histórico (flyway_schema_history),
+ * separado do da estrutura (flyway_structure_history), então subir de novo com
+ * o perfil não duplica nada.
  */
 @Component
 @Profile("seed")
@@ -40,8 +41,8 @@ public class FlywaySeedRunner implements ApplicationRunner {
         Flyway flyway = Flyway.configure()
                 .dataSource(dataSource)
                 .locations("classpath:db/seed")
-                // O banco já tem tabelas criadas pelo Hibernate e nenhum histórico do
-                // Flyway: marca o estado atual como versão 0 e aplica a partir da V1.
+                // Na primeira vez, o banco já tem as tabelas e nenhum histórico de
+                // dados de exemplo: marca o estado atual como versão 0 e aplica a partir da V1.
                 .baselineOnMigrate(true)
                 .baselineVersion("0")
                 .load();
