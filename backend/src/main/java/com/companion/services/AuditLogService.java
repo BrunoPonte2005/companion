@@ -12,8 +12,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @Service
 public class AuditLogService {
+
+    /** Valor de @Audited(target) para ações sobre usuários. */
+    public static final String USER_TARGET = "USUARIO";
 
     private final AuditLogRepository repository;
     private final UserRepository userRepository;
@@ -30,11 +36,21 @@ public class AuditLogService {
      * auditada falhou e teve a transação desfeita.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void record(Long actorId, String action, String targetType, Long targetId, String details,
-                       boolean success, String error, long durationMs) {
+    public void record(Long actorId, String action, String targetType, Long targetId, String targetUsername,
+                       String details, boolean success, String error, long durationMs) {
         User actor = actorId == null ? null : userRepository.findById(actorId).orElse(null);
-        repository.save(new AuditLog(actor, action, emptyToNull(targetType), targetId,
+        repository.save(new AuditLog(actor, action, emptyToNull(targetType), targetId, targetUsername,
                 truncate(details, 500), success, truncate(error, 255), durationMs));
+    }
+
+    /**
+     * O @ atual do usuário alvo, lido antes da ação (que pode excluir a conta
+     * e anonimizar o username). null quando o alvo não é um usuário.
+     */
+    @Transactional(readOnly = true)
+    public String targetUsername(String targetType, Long targetId) {
+        if (!USER_TARGET.equals(targetType) || targetId == null) return null;
+        return userRepository.findById(targetId).map(User::getUsername).orElse(null);
     }
 
     /** Só para administração (a rota fica em /api/admin). Mais recentes primeiro. */
@@ -42,13 +58,26 @@ public class AuditLogService {
     public PageResponse<AuditLogResponseDTO> list(int page, int size) {
         var pageable = PageRequest.of(page, Math.min(size, 50),
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
-        return PageResponse.from(repository.findPage(pageable).map(this::toResponse));
+        var logs = repository.findPage(pageable);
+        // Registros de antes de guardar o @ usam o @ atual do usuário.
+        var missing = logs.stream()
+                .filter(log -> USER_TARGET.equals(log.getTargetType()) && log.getTargetId() != null
+                        && log.getTargetUsername() == null)
+                .map(AuditLog::getTargetId)
+                .collect(Collectors.toSet());
+        Map<Long, String> currentUsernames = missing.isEmpty() ? Map.of()
+                : userRepository.findAllById(missing).stream()
+                        .filter(user -> user.getUsername() != null)
+                        .collect(Collectors.toMap(User::getId, User::getUsername));
+        return PageResponse.from(logs.map(log -> toResponse(log, currentUsernames)));
     }
 
-    private AuditLogResponseDTO toResponse(AuditLog log) {
+    private AuditLogResponseDTO toResponse(AuditLog log, Map<Long, String> currentUsernames) {
+        String targetUsername = log.getTargetUsername() != null ? log.getTargetUsername()
+                : USER_TARGET.equals(log.getTargetType()) ? currentUsernames.get(log.getTargetId()) : null;
         return new AuditLogResponseDTO(log.getId(),
                 log.getActor() == null ? null : userService.toSummary(log.getActor()),
-                log.getAction(), log.getTargetType(), log.getTargetId(), log.getDetails(),
+                log.getAction(), log.getTargetType(), log.getTargetId(), targetUsername, log.getDetails(),
                 log.isSuccess(), log.getError(), log.getDurationMs(), log.getCreatedAt());
     }
 

@@ -103,7 +103,9 @@ function AdminAuditTab() {
 function AuditEntry({ log }) {
   const who = log.actor ? `${log.actor.name ?? 'Usuário'}${log.actor.username ? ` (@${log.actor.username})` : ''}` : 'Sem login'
   const target = log.targetType
-    ? `${targetLabels[log.targetType] ?? log.targetType}${log.targetId != null ? ` #${log.targetId}` : ''}`
+    ? `${targetLabels[log.targetType] ?? log.targetType}${log.targetId != null ? ` #${log.targetId}` : ''}${
+        log.targetUsername ? ` - @${log.targetUsername}` : ''
+      }`
     : null
 
   return (

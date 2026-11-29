@@ -41,27 +41,38 @@ public class AuditAspect {
         Object[] args = joinPoint.getArgs();
         Long targetId = firstLong(args);
         String details = summarize(args, targetId);
+        String targetUsername = targetUsername(audited, targetId);
         long start = System.nanoTime();
         try {
             Object result = joinPoint.proceed();
-            save(audited, actorId, targetId, details, true, null, start);
+            save(audited, actorId, targetId, targetUsername, details, true, null, start);
             return result;
         } catch (Throwable error) {
-            save(audited, actorId, targetId, details, false,
+            save(audited, actorId, targetId, targetUsername, details, false,
                     error.getClass().getSimpleName() + ": " + error.getMessage(), start);
             throw error;
         }
     }
 
-    private void save(Audited audited, Long actorId, Long targetId, String details,
+    /** Lido antes da ação, porque excluir a conta anonimiza o username. */
+    private String targetUsername(Audited audited, Long targetId) {
+        try {
+            return auditLogService.targetUsername(audited.target(), targetId);
+        } catch (RuntimeException exception) {
+            log.warn("Não foi possível ler o usuário alvo de {}", audited.action(), exception);
+            return null;
+        }
+    }
+
+    private void save(Audited audited, Long actorId, Long targetId, String targetUsername, String details,
                       boolean success, String error, long start) {
         long durationMs = (System.nanoTime() - start) / 1_000_000;
-        log.info("Auditoria: usuário {} {} {} {} ({})", actorId, audited.action(),
+        log.info("Auditoria: usuário {} {} {} {}{} ({})", actorId, audited.action(),
                 audited.target().isBlank() ? "" : audited.target(), targetId == null ? "" : targetId,
-                success ? "ok" : "falhou");
+                targetUsername == null ? "" : " @" + targetUsername, success ? "ok" : "falhou");
         try {
-            auditLogService.record(actorId, audited.action(), audited.target(), targetId, details,
-                    success, error, durationMs);
+            auditLogService.record(actorId, audited.action(), audited.target(), targetId, targetUsername,
+                    details, success, error, durationMs);
         } catch (RuntimeException exception) {
             log.error("Não foi possível gravar a auditoria de {}", audited.action(), exception);
         }
