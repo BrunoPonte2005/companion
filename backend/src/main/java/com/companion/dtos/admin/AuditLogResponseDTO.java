@@ -11,6 +11,7 @@ public record AuditLogResponseDTO(
         String action,
         String targetType,
         Long targetId,
+        String targetUsername,
         String details,
         boolean success,
         String error,

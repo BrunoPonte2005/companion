@@ -53,6 +53,7 @@ class AuditIntegrationTest {
         assertTrue(suspended.isSuccess());
         assertEquals("USUARIO", suspended.getTargetType());
         assertEquals(student.getId(), suspended.getTargetId());
+        assertEquals("aualuno", suspended.getTargetUsername());
         assertTrue(suspended.getDetails().contains("SUSPENDED"), suspended.getDetails());
 
         // Falha também fica registrada, com o motivo.
@@ -71,6 +72,23 @@ class AuditIntegrationTest {
                 .andExpect(jsonPath("$.content[0].actor.username").value("auadmin"));
         mockMvc.perform(get("/api/admin/audit-logs").with(as(student)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void keepsTheUsernameOfADeletedUser() throws Exception {
+        User admin = profileUser("au-admin2@edu.unifor.br", "auadmin2", UserRole.ADMIN);
+        User student = profileUser("au-excluido@edu.unifor.br", "auexcluido", UserRole.USER);
+
+        mockMvc.perform(delete("/api/admin/users/{id}", student.getId()).with(as(admin)))
+                .andExpect(status().isNoContent());
+
+        // A conta foi anonimizada, mas a auditoria guarda o @ de antes.
+        AuditLog deleted = logsOf(admin, "EXCLUIR_USUARIO").getFirst();
+        assertTrue(deleted.isSuccess());
+        assertEquals("auexcluido", deleted.getTargetUsername());
+        mockMvc.perform(get("/api/admin/audit-logs").with(as(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].targetUsername").value("auexcluido"));
     }
 
     @Test

@@ -33,6 +33,14 @@ public class AuditLog {
     @Column(name = "target_id", updatable = false)
     private Long targetId;
 
+    /**
+     * @ do usuário alvo no momento da ação (só quando o alvo é um usuário).
+     * Fica guardado porque, se a conta for excluída depois, o username dela
+     * é anonimizado.
+     */
+    @Column(name = "target_username", length = 60, updatable = false)
+    private String targetUsername;
+
     /** Dados enviados na ação, resumidos (ex.: o novo status). */
     @Column(length = 500, updatable = false)
     private String details;
@@ -52,12 +60,13 @@ public class AuditLog {
 
     protected AuditLog() { }
 
-    public AuditLog(User actor, String action, String targetType, Long targetId, String details,
-                    boolean success, String error, long durationMs) {
+    public AuditLog(User actor, String action, String targetType, Long targetId, String targetUsername,
+                    String details, boolean success, String error, long durationMs) {
         this.actor = actor;
         this.action = action;
         this.targetType = targetType;
         this.targetId = targetId;
+        this.targetUsername = targetUsername;
         this.details = details;
         this.success = success;
         this.error = error;
@@ -71,6 +80,7 @@ public class AuditLog {
     public String getAction() { return action; }
     public String getTargetType() { return targetType; }
     public Long getTargetId() { return targetId; }
+    public String getTargetUsername() { return targetUsername; }
     public String getDetails() { return details; }
     public boolean isSuccess() { return success; }
     public String getError() { return error; }
